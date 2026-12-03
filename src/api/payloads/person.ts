@@ -1,4 +1,5 @@
 import { generateCpf } from '../helpers/cpf';
+import { generatePhone } from '../helpers/phone';
 import { uniqueSuffix } from '../helpers/unique';
 import { Person, PersonPayload } from '../helpers/models/person';
 
@@ -16,19 +17,12 @@ export const STANDARD_PERSON: Readonly<PersonPayload> = Object.freeze({
   cpf: 'replaced-by-builder',
   birthDate: '1990-05-15',
   email: 'standard.person@example.com',
-  phone: '47999990000',
+  phone: 'replaced-by-builder',
   roles: ['PATIENT'] as PersonPayload['roles'],
 });
 
 /** Standard custom role names used with the OTHER role. */
 export const STANDARD_CUSTOM_ROLES: readonly string[] = Object.freeze(['Physiotherapist', 'Receptionist']);
-
-/**
- * Well-formed cpf that is never registered by the automation, so it stays
- * unknown to the API. Kept static because scenario titles must be stable
- * between the runner and the worker processes.
- */
-export const UNREGISTERED_CPF = '52998224725';
 
 /** Well-formed identifier that does not belong to any person. */
 export const UNKNOWN_PERSON_ID = 'ffffffffffffffffffffffff';
@@ -47,6 +41,7 @@ function copyStandardPerson(): PersonPayload {
 
   copy.name = `${TEST_DATA_PREFIX} ${copy.name} ${suffix}`;
   copy.cpf = generateCpf();
+  copy.phone = generatePhone();
   copy.email = `qa.api.${suffix}@example.com`;
 
   return copy;

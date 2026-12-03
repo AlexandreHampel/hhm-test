@@ -1,4 +1,5 @@
 import { generateCpf } from '../helpers/cpf';
+import { generatePhone } from '../helpers/phone';
 import { PersonFormData } from '../helpers/models';
 import { uniqueSuffix } from '../helpers/unique';
 
@@ -16,7 +17,7 @@ export const STANDARD_PERSON_FORM: Readonly<PersonFormData> = Object.freeze({
   cpf: 'replaced-by-builder',
   birthDate: '1990-05-15',
   email: 'standard.person@example.com',
-  phone: '47999990000',
+  phone: 'replaced-by-builder',
   roles: ['PATIENT'] as PersonFormData['roles'],
   customRoles: [],
 });
@@ -28,6 +29,7 @@ function copyStandardPersonForm(): PersonFormData {
 
   copy.name = `${TEST_DATA_PREFIX} ${copy.name} ${suffix}`;
   copy.cpf = generateCpf();
+  copy.phone = generatePhone();
   copy.email = `qa.ui.${suffix}@example.com`;
 
   return copy;

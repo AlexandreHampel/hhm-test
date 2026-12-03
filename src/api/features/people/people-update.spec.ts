@@ -1,4 +1,5 @@
 import { test, expect, API_TAGS } from '../../../../fixtures/api.fixture';
+import { generatePhone } from '../../helpers/phone';
 import { HTTP_STATUS } from '../../helpers/expected-status';
 import { expectStatus, readJson } from '../../helpers/http';
 import { expectApiError, expectListNotToContain, expectListToContainOnce, expectPersonContract, expectPersonToMatchPayload } from '../../assertions/people';
@@ -23,7 +24,7 @@ test.describe('People API | Update person', () => {
           name: `${original.name} Updated`,
           birthDate: '1985-12-31',
           email: `updated.${original.cpf}@example.com`,
-          phone: '48988887777',
+          phone: generatePhone(),
         });
         const response = await peopleApi.update(original._id, changes);
         await expectStatus(response, HTTP_STATUS.OK);

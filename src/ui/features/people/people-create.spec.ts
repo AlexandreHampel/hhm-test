@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import { test, expect, UI_TAGS } from '../../../../fixtures/ui.fixture';
 import { addDays, expectedRowFor, formatCpf } from '../../helpers/format';
+import { generatePhone } from '../../helpers/phone';
 import { PersonFormData, Role, SUPPORTED_ROLES } from '../../helpers/models';
 import { Click } from '../../interactions/click';
 import { Network } from '../../interactions/network';
@@ -156,10 +157,11 @@ test.describe('People UI | Add person', () => {
       });
     });
 
-    for (const phone of ['12345678', '123456789012345']) {
-      test(`Accepts a phone number with ${phone.length} digits`, {
+    for (const length of [8, 15]) {
+      test(`Accepts a phone number with ${length} digits`, {
         tag: [...UI_TAGS, '@POSITIVE', '@BOUNDARY'],
       }, async ({ page }) => {
+        const phone = generatePhone(length);
         const data = buildPersonForm({ roles: ['PATIENT'], phone });
 
         await perform(page, RegisterPerson.with(data), FindPerson.withCpf(data.cpf).under('PATIENT'));
@@ -297,13 +299,13 @@ test.describe('People UI | Add person', () => {
     const invalidFields: Array<{ label: string; field: 'name' | 'cpf' | 'email' | 'phone'; value: string; message: string; tags?: string[] }> = [
       { label: 'a whitespace-only name', field: 'name', value: '   ', message: 'Name is required.' },
       { label: 'a CPF with too few digits', field: 'cpf', value: '123', message: 'CPF must contain exactly 11 digits.', tags: ['@BOUNDARY'] },
-      { label: 'a CPF containing letters', field: 'cpf', value: '529.982.247-AB', message: 'CPF must contain exactly 11 digits.' },
-      { label: 'a CPF with wrong check digits', field: 'cpf', value: '52998224700', message: 'CPF is invalid.' },
-      { label: 'a CPF with every digit repeated', field: 'cpf', value: '11111111111', message: 'CPF is invalid.', tags: ['@EDGE'] },
+      { label: 'a CPF containing letters', field: 'cpf', value: '000.000.000-AB', message: 'CPF must contain exactly 11 digits.' },
+      { label: 'a CPF with wrong check digits', field: 'cpf', value: '0'.repeat(9) + '12', message: 'CPF is invalid.' },
+      { label: 'a CPF with every digit repeated', field: 'cpf', value: '1'.repeat(11), message: 'CPF is invalid.', tags: ['@EDGE'] },
       { label: 'an invalid email', field: 'email', value: 'not-an-email', message: 'Enter a valid email address.' },
-      { label: 'a phone containing letters', field: 'phone', value: '47 9999-ABCD', message: 'Enter a valid phone number (8 to 15 digits).' },
-      { label: 'a phone with too few digits', field: 'phone', value: '1234567', message: 'Enter a valid phone number (8 to 15 digits).', tags: ['@BOUNDARY'] },
-      { label: 'a phone with too many digits', field: 'phone', value: '1234567890123456', message: 'Enter a valid phone number (8 to 15 digits).', tags: ['@BOUNDARY'] },
+      { label: 'a phone containing letters', field: 'phone', value: '00 0000-ABCD', message: 'Enter a valid phone number (8 to 15 digits).' },
+      { label: 'a phone with too few digits', field: 'phone', value: '0'.repeat(7), message: 'Enter a valid phone number (8 to 15 digits).', tags: ['@BOUNDARY'] },
+      { label: 'a phone with too many digits', field: 'phone', value: '0'.repeat(16), message: 'Enter a valid phone number (8 to 15 digits).', tags: ['@BOUNDARY'] },
     ];
 
     for (const { label, field, value, message, tags = [] } of invalidFields) {

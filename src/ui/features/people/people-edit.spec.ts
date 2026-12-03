@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { generatePhone } from '../../helpers/phone';
 import { test, expect, UI_TAGS } from '../../../../fixtures/ui.fixture';
 import { expectedRowFor } from '../../helpers/format';
 import { PersonFormData, Role } from '../../helpers/models';
@@ -52,7 +53,7 @@ test.describe('People UI | Edit person', () => {
         cpf: original.cpf,
         birthDate: '1985-12-31',
         email: `updated.${original.cpf}@example.com`,
-        phone: '48988887777',
+        phone: generatePhone(),
         roles: ['PATIENT'],
       });
       const personId = await registerAndFind(page, original);
